@@ -1,0 +1,27 @@
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import authRoutes from './routes/auth.routes.js';
+import gameRoutes from './routes/games.routes.js';
+import reviewRoutes from './routes/reviews.routes.js';
+import tagRoutes from './routes/tags.routes.js';
+import communityRoutes from './routes/community.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import forumRoutes from './routes/forum.routes.js';
+import { errorHandler } from './middlewares/errors.js';
+
+const app = express();
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173', credentials: true }));
+app.use(express.json({ limit: '300kb' }));
+app.use(cookieParser());
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/games', gameRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/tags', tagRoutes);
+app.use('/api', communityRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/forum', forumRoutes);
+app.use((req, res) => res.status(404).json({ message: 'Ruta no encontrada.' }));
+app.use(errorHandler);
+export default app;
