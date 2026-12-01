@@ -1,29 +1,43 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../pages/auth/AuthContext.jsx';
 import UserAvatar from './UserAvatar.jsx';
+import { useEffect, useState } from 'react';
 
 export default function Layout() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    // La elección visual se mantiene aunque se cierre o recargue la página.
+    const [core, setCore] = useState(() => {
+        try {
+            return window.localStorage.getItem('aquaverse-core') === 'dark' ? 'dark' : 'day';
+        } catch {
+            return 'day';
+        }
+    });
+
+    useEffect(() => {
+        try { window.localStorage.setItem('aquaverse-core', core); }
+        catch { /* La página funciona incluso si el navegador bloquea el almacenamiento. */ }
+    }, [core]);
 
     async function signOut() {
         try { await logout(); navigate('/'); }
         catch { alert('No se pudo cerrar la sesión.'); }
     }
 
-    return <div className="site-shell aero-shell">
+    return <div className="site-shell aero-shell" data-core={core}>
         <header className="topbar aero-topbar">
             <div className="topbar-inner container">
-                <NavLink to="/" className="brand aero-brand" aria-label="SteamTwo, ir al inicio">
+                <NavLink to="/" className="brand aero-brand" aria-label="AquaVerse, ir al inicio">
                     <img
-                        className="steamtwo-brand-icon"
-                        src="steamerome/public/assets/branding/steamtwo-icon.png"
+                        className="aquaverse-brand-icon"
+                        src="/assets/branding/aquaverse-icon.svg"
                         width="46"
                         height="46"
-                        alt="?"
+                        alt="¿?"
                         decoding="async"
                     />
-                    <span className="steamtwo-brand-wordmark">Steam<span className="brand-accent">Two</span></span>
+                    <span className="aquaverse-brand-wordmark">Aqua<span className="brand-accent">Verse</span></span>
                     <small>BETA</small>
                 </NavLink>
                 <nav className="nav-links aero-nav" aria-label="Navegación principal">
@@ -35,6 +49,25 @@ export default function Layout() {
                     {user?.role === 'admin' && <NavLink to="/admin">Panel admin</NavLink>}
                 </nav>
                 <div className="nav-actions">
+                    <div className="aero-core-switch" role="group" aria-label="Cambiar estilo visual de AquaVerse">
+                        <span className="aero-core-label" aria-hidden="true">CORE</span>
+                        <button
+                            type="button"
+                            className={`aero-core-option ${core === 'day' ? 'is-active' : ''}`}
+                            title="Frutiger Aero — día"
+                            aria-label="Activar Frutiger Aero luminoso"
+                            aria-pressed={core === 'day'}
+                            onClick={() => setCore('day')}
+                        >☀️</button>
+                        <button
+                            type="button"
+                            className={`aero-core-option ${core === 'dark' ? 'is-active' : ''}`}
+                            title="Dark Aero — noche"
+                            aria-label="Activar Dark Aero nocturno"
+                            aria-pressed={core === 'dark'}
+                            onClick={() => setCore('dark')}
+                        >🌙</button>
+                    </div>
                     {user ? <>
                         <NavLink to="/perfil" className="user-link aero-user-link">
                             <UserAvatar user={user} size="xs" />
@@ -51,7 +84,7 @@ export default function Layout() {
         </header>
         <main><Outlet /></main>
         <footer className="footer aero-footer"><div className="container footer-inner">
-            <span>© SteamTwo · Plataforma escolar de reseñas</span>
+            <span>© AquaVerse · Plataforma escolar de reseñas</span>
             <span>Diseño inspirado en la estética Frutiger Aero y la navegación de Steam</span>
         </div></footer>
     </div>;
