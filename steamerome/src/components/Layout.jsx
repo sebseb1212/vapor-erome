@@ -20,6 +20,18 @@ export default function Layout() {
         catch { /* La página funciona incluso si el navegador bloquea el almacenamiento. */ }
     }, [core]);
 
+    // Cambia el favicon junto con el CORE. No aplica filtros ni efectos al logo.
+    useEffect(() => {
+        const favicon = document.getElementById('aquaverse-favicon');
+        if (favicon) {
+            favicon.href = core === 'dark'
+                ? '/assets/branding/favicon-32-dark.png'
+                : '/assets/branding/favicon-32.png';
+        }
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.content = core === 'dark' ? '#07110b' : '#103b57';
+    }, [core]);
+
     async function signOut() {
         try { await logout(); navigate('/'); }
         catch { alert('No se pudo cerrar la sesión.'); }
@@ -31,10 +43,12 @@ export default function Layout() {
                 <NavLink to="/" className="brand aero-brand" aria-label="AquaVerse, ir al inicio">
                     <img
                         className="aquaverse-brand-icon"
-                        src="/assets/branding/aquaverse-icon.svg"
+                        src={core === 'dark'
+                            ? '/assets/branding/aquaverse-icon-dark.png'
+                            : '/assets/branding/aquaverse-icon.png'}
                         width="46"
                         height="46"
-                        alt="¿?"
+                        alt=""
                         decoding="async"
                     />
                     <span className="aquaverse-brand-wordmark">Aqua<span className="brand-accent">Verse</span></span>
