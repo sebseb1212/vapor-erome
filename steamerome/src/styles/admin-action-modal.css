@@ -1,0 +1,321 @@
+/* AquaVerse — confirmaciones administrativas (sin dependencias externas).
+   El modal queda dentro de .aero-shell, por lo que sigue el CORE activo. */
+.admin-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 9, 17, .67);
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+}
+
+.admin-confirm-dialog {
+    --modal-accent: #89e8ed;
+    --modal-accent-deep: #0b5a6c;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(100%, 490px);
+    max-height: min(90dvh, 680px);
+    overflow-y: auto;
+    border: 1px solid rgba(135, 233, 240, .36);
+    border-radius: 22px;
+    padding: 28px;
+    color: #eefcf8;
+    background: linear-gradient(154deg, #10262e 0%, #0b1724 75%);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .5), inset 0 1px rgba(255, 255, 255, .14);
+    animation: avAdminModalIn .2s ease-out both;
+}
+
+.admin-confirm-topline {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--modal-accent), transparent);
+}
+
+.admin-confirm-heading-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.admin-confirm-symbol {
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    border: 1px solid var(--modal-accent);
+    color: var(--modal-accent);
+    background: rgba(128, 226, 228, .12);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.admin-confirm-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    color: var(--modal-accent);
+}
+
+.admin-confirm-dialog h2 {
+    margin: 0;
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+    line-height: 1.3;
+    color: inherit;
+}
+
+.admin-confirm-description {
+    margin: 18px 0 0;
+    line-height: 1.65;
+    color: inherit;
+}
+
+.admin-confirm-subject {
+    margin-top: 16px;
+    padding: 13px 15px;
+    overflow-wrap: anywhere;
+    border-radius: 13px;
+    border: 1px solid rgba(159, 229, 236, .23);
+    background: rgba(96, 210, 218, .07);
+    font-weight: 650;
+}
+
+.admin-confirm-note {
+    margin: 12px 0 0;
+    font-size: .87rem;
+    line-height: 1.5;
+    color: #b8cdd2;
+}
+
+.admin-confirm-error {
+    margin: 15px 0 0;
+    padding: 11px 13px;
+    border: 1px solid rgba(255, 125, 133, .5);
+    background: rgba(164, 43, 53, .17);
+    color: #ffe5e7;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.admin-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.admin-confirm-button {
+    appearance: none;
+    min-height: 43px;
+    padding: 11px 17px;
+    font: inherit;
+    font-weight: 800;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .16s ease, transform .16s ease, border-color .16s ease;
+}
+
+.admin-confirm-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.admin-confirm-button:focus-visible {
+    outline: 3px solid var(--modal-accent);
+    outline-offset: 3px;
+}
+
+.admin-confirm-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.admin-confirm-cancel {
+    background: rgba(150, 183, 186, .13);
+    border-color: rgba(178, 225, 222, .3);
+    color: inherit;
+}
+
+.admin-confirm-accept {
+    background: linear-gradient(180deg, #9adfd7, #42adbd);
+    color: #09232e;
+}
+
+.admin-confirm-dialog[data-tone='danger'] {
+    --modal-accent: #ffb5b7;
+    --modal-accent-deep: #882a3b;
+}
+
+.admin-confirm-dialog[data-tone='danger'] .admin-confirm-accept {
+    background: linear-gradient(#ffbdc4, #fb788e);
+    color: #391322;
+}
+
+.admin-confirm-dialog[data-tone='success'] {
+    --modal-accent: #a8ffb8;
+    --modal-accent-deep: #247846;
+}
+
+.admin-confirm-dialog[data-tone='success'] .admin-confirm-accept {
+    background: linear-gradient(#c4ffbb, #68d8a1);
+    color: #123321;
+}
+
+/* ☀️ Frutiger Aero: cristal claro, agua y cielo. */
+.aero-shell[data-core='day'] .admin-confirm-backdrop {
+    background: rgba(6, 43, 61, .46);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-dialog {
+    background: linear-gradient(155deg, rgba(250, 255, 255, .98), rgba(197, 241, 243, .97));
+    color: #123e4e;
+    border-color: rgba(43, 144, 169, .54);
+    box-shadow: 0 26px 70px rgba(2, 68, 89, .28), inset 0 1px rgba(255, 255, 255, .9);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-symbol {
+    background: rgba(19, 151, 167, .1);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-eyebrow {
+    color: var(--modal-accent-deep);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-subject {
+    background: rgba(59, 160, 174, .1);
+    border-color: rgba(16, 117, 143, .24);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-note {
+    color: #426c7b;
+}
+
+.aero-shell[data-core='day'] .admin-confirm-cancel {
+    background: rgba(255, 255, 255, .72);
+    color: #16485b;
+    border-color: rgba(42, 133, 149, .38);
+}
+
+.aero-shell[data-core='day'] .admin-confirm-error {
+    color: #8a192d;
+    background: #fff2f2;
+}
+
+.aero-shell[data-core='day'] .admin-confirm-dialog[data-tone='danger'] {
+    --modal-accent: #cb4d64;
+    --modal-accent-deep: #a22c45;
+}
+
+.aero-shell[data-core='day'] .admin-confirm-dialog[data-tone='success'] {
+    --modal-accent: #158657;
+    --modal-accent-deep: #18663f;
+}
+
+.aero-shell[data-core='day'] .admin-confirm-dialog[data-tone='neutral'] {
+    --modal-accent: #178da6;
+    --modal-accent-deep: #12677f;
+}
+
+/* 🌙 Dark Aero: grafito, cromo y verde neón. */
+.aero-shell[data-core='dark'] .admin-confirm-dialog {
+    background: linear-gradient(145deg, rgba(23, 33, 30, .98), rgba(4, 10, 8, .99));
+    color: #ebfff0;
+    border-color: rgba(122, 240, 76, .45);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .72), 0 0 24px rgba(96, 246, 78, .11), inset 0 1px rgba(210, 255, 188, .15);
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-dialog {
+    --modal-accent: #a3ff79;
+    --modal-accent-deep: #4b9f42;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-symbol {
+    background: rgba(112, 242, 52, .09);
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-subject {
+    border-color: rgba(143, 242, 99, .24);
+    background: rgba(89, 179, 65, .075);
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-note {
+    color: #b2c8b3;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-cancel {
+    background: linear-gradient(#26372a, #172219);
+    border-color: #547f4d;
+    color: #e9ffde;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-accept {
+    background: linear-gradient(#d3ff95, #66d645);
+    color: #071407;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-dialog[data-tone='danger'] {
+    --modal-accent: #c9ff83;
+    --modal-accent-deep: #4a9740;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-dialog[data-tone='danger'] .admin-confirm-accept {
+    background: linear-gradient(#ffbea7, #e77c70);
+    color: #23120b;
+}
+
+.aero-shell[data-core='dark'] .admin-confirm-error {
+    border-color: rgba(255, 137, 128, .5);
+}
+
+@keyframes avAdminModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-confirm-backdrop {
+        padding: 12px;
+        align-items: center;
+    }
+
+    .admin-confirm-dialog {
+        padding: 23px 19px;
+        border-radius: 18px;
+    }
+
+    .admin-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .admin-confirm-button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-confirm-dialog {
+        animation: none;
+    }
+
+    .admin-confirm-button {
+        transition: none;
+    }
+}

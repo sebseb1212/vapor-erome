@@ -1,12 +1,152 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api, { errorMessage } from '../../services/api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import GameArtwork from '../../components/GameArtwork.jsx';
 import UserAvatar from '../../components/UserAvatar.jsx';
 import { filenameForGame, focal } from '../../lib/gameImages.js';
+import '../../styles/admin-action-modal.css';
 
 const blankGame = { title: '', description: '', mainReview: '', coverFile: '', coverFocusX: 50, coverFocusY: 50, developer: '', publisher: '', releaseDate: '', genres: '', platforms: '', saga: 'Sin saga', sagaOrder: 0 };
 const tabs = [['dashboard', 'Resumen'], ['games', 'Videojuegos'], ['tags', 'Etiquetas'], ['users', 'Usuarios'], ['reports', 'Denuncias']];
+
+
+/**
+ * Una confirmación única para las acciones sensibles del panel.
+ * Se renderiza dentro de .aero-shell para heredar el CORE actual.
+ */
+function AdminActionModal({ details, busy, error, onCancel, onConfirm }) {
+    const dialogRef = useRef(null);
+    const cancelRef = useRef(null);
+    const busyRef = useRef(busy);
+    const onCancelRef = useRef(onCancel);
+    busyRef.current = busy;
+    onCancelRef.current = onCancel;
+
+    useEffect(() => {
+        const previousFocus = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        cancelRef.current?.focus();
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                if (!busyRef.current) {
+                    event.preventDefault();
+                    onCancelRef.current();
+                }
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusable = Array.from(dialogRef.current?.querySelectorAll(
+                'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            ) || []).filter((element) => element.getClientRects().length > 0);
+            if (!focusable.length) {
+                event.preventDefault();
+                dialogRef.current?.focus();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = previousOverflow;
+            previousFocus?.focus?.();
+        };
+    }, []);
+
+    return (
+        <div
+            className="admin-confirm-backdrop"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget && !busy) onCancel();
+            }}
+        >
+            <div
+                ref={dialogRef}
+                className="admin-confirm-dialog"
+                data-tone={details.tone}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="admin-confirm-heading"
+                aria-describedby="admin-confirm-description"
+                tabIndex={-1}
+            >
+                <div className="admin-confirm-topline" aria-hidden="true" />
+                <div className="admin-confirm-heading-row">
+                    <span className="admin-confirm-symbol" aria-hidden="true">{details.icon}</span>
+                    <div>
+                        <span className="admin-confirm-eyebrow">AQUAVERSE · PANEL ADMINISTRATIVO</span>
+                        <h2 id="admin-confirm-heading">{details.title}</h2>
+                    </div>
+                </div>
+                <p id="admin-confirm-description" className="admin-confirm-description">{details.description}</p>
+                {details.subject && <div className="admin-confirm-subject">{details.subject}</div>}
+                {details.note && <p className="admin-confirm-note">{details.note}</p>}
+                {error && <p className="admin-confirm-error" role="alert">{error}</p>}
+                <div className="admin-confirm-actions">
+                    <button type="button" ref={cancelRef} className="admin-confirm-button admin-confirm-cancel" disabled={busy} onClick={onCancel}>
+                        Cancelar
+                    </button>
+                    <button type="button" className="admin-confirm-button admin-confirm-accept" disabled={busy} onClick={onConfirm}>
+                        {busy ? 'Procesando…' : details.confirmLabel}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function confirmationDetails(pending) {
+    if (pending.type === 'user-status') {
+        const reactivate = pending.status === 'active';
+        return {
+            tone: reactivate ? 'success' : 'danger',
+            icon: reactivate ? '✓' : '!',
+            title: reactivate ? '¿Reactivar esta cuenta?' : '¿Desactivar esta cuenta?',
+            description: reactivate
+                ? 'La cuenta recuperará el acceso a AquaVerse según sus permisos actuales.'
+                : 'La cuenta perderá el acceso mientras permanezca desactivada. Sus publicaciones no se eliminarán.',
+            subject: pending.username,
+            note: 'Esta acción se puede revertir desde Usuarios.',
+            confirmLabel: reactivate ? 'Reactivar usuario' : 'Desactivar usuario',
+        };
+    }
+    const decisions = {
+        hide: {
+            tone: 'danger', icon: '!',
+            title: '¿Ocultar el contenido denunciado?',
+            description: 'La reseña o el comentario dejará de estar visible para la comunidad y la denuncia se marcará como resuelta.',
+            confirmLabel: 'Ocultar contenido',
+        },
+        restore: {
+            tone: 'success', icon: '✓',
+            title: '¿Restaurar el contenido denunciado?',
+            description: 'La publicación volverá a mostrarse a la comunidad y la denuncia se marcará como resuelta.',
+            confirmLabel: 'Restaurar contenido',
+        },
+        dismiss: {
+            tone: 'neutral', icon: 'i',
+            title: '¿Descartar esta denuncia?',
+            description: 'La denuncia se cerrará sin cambiar la visibilidad actual de la publicación.',
+            confirmLabel: 'Descartar denuncia',
+        },
+    };
+    return {
+        ...decisions[pending.decision],
+        subject: `Motivo: ${pending.reason || 'Sin motivo especificado'}`,
+        note: `Contenido denunciado: ${pending.targetType === 'review' ? 'Reseña' : 'Comentario'}.`,
+    };
+}
 
 export default function Admin() {
     const { user: currentUser } = useAuth();
@@ -22,6 +162,8 @@ export default function Admin() {
     const [tagName, setTagName] = useState('');
     const [notice, setNotice] = useState('');
     const [busy, setBusy] = useState(false);
+    const [pendingConfirmation, setPendingConfirmation] = useState(null);
+    const [confirmationError, setConfirmationError] = useState('');
     async function reload() {
         const [d, g, t, u, r] = await Promise.all([
             api.get('/api/admin/dashboard'), api.get('/api/admin/games'), api.get('/api/admin/tags'),
@@ -77,15 +219,44 @@ export default function Admin() {
         action(() => api.put(`/api/tags/${tag._id}`, { status: tag.status === 'active' ? 'disabled' : 'active' }));
     }
     function toggleUser(user, field, value) {
-        const description = field === 'role'
-            ? (value === 'admin' ? 'dar permisos de administrador' : 'quitar permisos de administrador')
-            : (value === 'active' ? 'reactivar la cuenta' : 'desactivar la cuenta');
+        if (field === 'status') {
+            setConfirmationError('');
+            setPendingConfirmation({
+                type: 'user-status', userId: user._id, username: user.username, status: value,
+            });
+            return;
+        }
+        // Se conserva el comportamiento anterior de asignación de roles.
+        const description = value === 'admin' ? 'dar permisos de administrador' : 'quitar permisos de administrador';
         if (!confirm(`¿Querés ${description} a ${user.username}?`)) return;
         action(() => api.patch(`/api/admin/users/${user._id}`, { [field]: value }));
     }
     function resolveReport(report, decision) {
-        if (!confirm(`¿Confirmar acción: ${decision}?`)) return;
-        action(() => api.patch(`/api/admin/reports/${report._id}`, { decision }));
+        setConfirmationError('');
+        setPendingConfirmation({
+            type: 'report', reportId: report._id, decision,
+            reason: report.reason, targetType: report.targetType,
+        });
+    }
+    async function confirmAdminAction() {
+        if (!pendingConfirmation || busy) return;
+        setBusy(true);
+        setConfirmationError('');
+        setNotice('');
+        try {
+            if (pendingConfirmation.type === 'user-status') {
+                await api.patch(`/api/admin/users/${pendingConfirmation.userId}`, { status: pendingConfirmation.status });
+            } else {
+                await api.patch(`/api/admin/reports/${pendingConfirmation.reportId}`, { decision: pendingConfirmation.decision });
+            }
+            await reload();
+            setPendingConfirmation(null);
+            setNotice('Cambios guardados correctamente.');
+        } catch (err) {
+            setConfirmationError(errorMessage(err));
+        } finally {
+            setBusy(false);
+        }
     }
     return <section className="container section page-intro admin-page">
         <span className="eyebrow highlight">GESTIÓN DE LA COMUNIDAD</span><h1>Panel administrativo</h1>
@@ -170,6 +341,13 @@ export default function Admin() {
             })}</div>
             {!users.some((u) => `${u.username} ${u.email}`.toLowerCase().includes(userQuery.trim().toLowerCase())) && <p className="muted">No hay usuarios que coincidan con la búsqueda.</p>}
         </div>}
-        {tab === 'reports' && <div className="panel"><h2>Denuncias de contenido</h2><div className="admin-list">{reports.length ? reports.map((r) => <div className="admin-list-row" key={r._id}><div><strong>{r.targetType === 'review' ? 'Reseña' : 'Comentario'} · {r.status}</strong><small>Por {r.reporterId?.username || 'Usuario'}: {r.reason}</small></div>{r.status === 'pending' && <div className="row-actions"><button className="btn btn-danger btn-small" onClick={() => resolveReport(r, 'hide')}>Ocultar</button><button className="btn btn-ghost btn-small" onClick={() => resolveReport(r, 'restore')}>Restaurar</button><button className="btn btn-outline btn-small" onClick={() => resolveReport(r, 'dismiss')}>Descartar</button></div>}</div>) : <p className="muted">No hay denuncias registradas.</p>}</div></div>}
+        {tab === 'reports' && <div className="panel"><h2>Denuncias de contenido</h2><div className="admin-list">{reports.length ? reports.map((r) => <div className="admin-list-row" key={r._id}><div><strong>{r.targetType === 'review' ? 'Reseña' : 'Comentario'} · {r.status}</strong><small>Por {r.reporterId?.username || 'Usuario'}: {r.reason}</small></div>{r.status === 'pending' && <div className="row-actions"><button className="btn btn-danger btn-small" disabled={busy} onClick={() => resolveReport(r, 'hide')}>Ocultar</button><button className="btn btn-ghost btn-small" disabled={busy} onClick={() => resolveReport(r, 'restore')}>Restaurar</button><button className="btn btn-outline btn-small" disabled={busy} onClick={() => resolveReport(r, 'dismiss')}>Descartar</button></div>}</div>) : <p className="muted">No hay denuncias registradas.</p>}</div></div>}
+        {pendingConfirmation && <AdminActionModal
+            details={confirmationDetails(pendingConfirmation)}
+            busy={busy}
+            error={confirmationError}
+            onCancel={() => { if (!busy) { setPendingConfirmation(null); setConfirmationError(''); } }}
+            onConfirm={confirmAdminAction}
+        />}
     </section>;
 }
