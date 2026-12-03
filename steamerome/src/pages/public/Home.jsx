@@ -73,11 +73,20 @@ export default function Home() {
         <section ref={welcomeRef} className="hero container aero-hero aquaverse-welcome" aria-labelledby="aquaverse-welcome-title">
             <div className="aquaverse-welcome-scene" aria-hidden="true">
                 <img
+                    className="aqua-bg-image aqua-bg-day"
                     src="/assets/backgrounds/aquaverse-ciudad-aero.jpg"
                     alt=""
                     width="736"
                     height="414"
                     fetchPriority="high"
+                    decoding="async"
+                />
+                <img
+                    className="aqua-bg-image aqua-bg-dark"
+                    src="/assets/backgrounds/aquaverse-dark-aero.webp"
+                    alt=""
+                    width="1000"
+                    height="563"
                     decoding="async"
                 />
             </div>

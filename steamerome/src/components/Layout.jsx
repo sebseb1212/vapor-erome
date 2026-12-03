@@ -45,7 +45,7 @@ export default function Layout() {
                         className="aquaverse-brand-icon"
                         src={core === 'dark'
                             ? '/assets/branding/aquaverse-icon-dark.png'
-                            : '/assets/branding/aquaverse-icon.png'}
+                            : '/assets/branding/aquaverse-icon.webp'}
                         width="46"
                         height="46"
                         alt=""
