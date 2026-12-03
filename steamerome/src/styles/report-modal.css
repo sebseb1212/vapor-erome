@@ -1,5 +1,5 @@
 /* AquaVerse — Modal de denuncias: solo se aplica a reseñas y comentarios.
-   Se adapta automáticamente al data-core del Layout, sin modificar main.css. */
+   El CORE se asigna al overlay al abrirlo, incluso usando un portal en body. */
 .aqua-report-backdrop {
     position: fixed;
     inset: 0;
@@ -28,13 +28,19 @@
     border: 1px solid var(--report-border);
     color: var(--report-text);
     background:
-        radial-gradient(circle at 88% 8%, rgba(255,255,255,.96), transparent 35%),
-        linear-gradient(145deg, rgba(215,252,255,.98), rgba(197,246,238,.98) 64%, rgba(161,229,242,.98));
-    box-shadow: inset 0 2px rgba(255,255,255,.87), 0 24px 80px rgba(0,20,43,.35);
+        radial-gradient(circle at 88% 8%, rgba(255, 255, 255, .96), transparent 35%),
+        linear-gradient(145deg, rgba(215, 252, 255, .98), rgba(197, 246, 238, .98) 64%, rgba(161, 229, 242, .98));
+    box-shadow: inset 0 2px rgba(255, 255, 255, .87), 0 24px 80px rgba(0, 20, 43, .35);
     box-sizing: border-box;
 }
 
-.aqua-report-header { display: flex; gap: 13px; align-items: center; margin-bottom: 16px; }
+.aqua-report-header {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
 .aqua-report-emblem {
     flex: 0 0 42px;
     height: 42px;
@@ -46,22 +52,38 @@
     color: #075d71;
     background: linear-gradient(145deg, #fff, #92e9f0 66%, #60c7d0);
     border: 1px solid #a1faf2;
-    box-shadow: inset 0 2px rgba(255,255,255,.9), 0 5px 15px rgba(22,116,140,.22);
+    box-shadow: inset 0 2px rgba(255, 255, 255, .9), 0 5px 15px rgba(22, 116, 140, .22);
 }
-.aqua-report-eyebrow { font-size: .63rem; font-weight: 800; letter-spacing: .12em; color: var(--report-muted); }
+
+.aqua-report-eyebrow {
+    font-size: .63rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--report-muted);
+}
+
 .aqua-report-dialog .aqua-report-header h2 {
     color: var(--report-text);
     font-size: clamp(1.2rem, 3.5vw, 1.5rem);
     line-height: 1.15;
     margin: 4px 0 0;
 }
-.aqua-report-dialog button { font-family: inherit; cursor: pointer; }
-.aqua-report-dialog button:disabled { opacity: .6; cursor: not-allowed; }
+
+.aqua-report-dialog button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.aqua-report-dialog button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .aqua-report-close {
     margin-left: auto;
     align-self: flex-start;
     color: var(--report-text);
-    background: rgba(255,255,255,.3);
+    background: rgba(255, 255, 255, .3);
     border: 1px solid var(--report-border);
     border-radius: 11px;
     height: 34px;
@@ -69,8 +91,21 @@
     font-size: 1.45rem;
     line-height: 1;
 }
-.aqua-report-description { color: var(--report-muted); font-size: .93rem; margin: 0 0 19px; }
-.aqua-report-dialog .aqua-report-label { display: block; color: var(--report-text); font-weight: 750; font-size: .91rem; margin-bottom: 9px; }
+
+.aqua-report-description {
+    color: var(--report-muted);
+    font-size: .93rem;
+    margin: 0 0 19px;
+}
+
+.aqua-report-dialog .aqua-report-label {
+    display: block;
+    color: var(--report-text);
+    font-weight: 750;
+    font-size: .91rem;
+    margin-bottom: 9px;
+}
+
 .aqua-report-dialog .aqua-report-field {
     box-sizing: border-box;
     display: block;
@@ -85,31 +120,72 @@
     font: inherit;
     line-height: 1.5;
 }
-.aqua-report-dialog .aqua-report-field::placeholder { color: var(--report-muted); opacity: .83; }
-.aqua-report-dialog .aqua-report-field:focus { outline: 2px solid var(--report-focus); outline-offset: 2px; }
-.aqua-report-field-footer { display: flex; justify-content: space-between; gap: 10px; color: var(--report-muted); font-size: .75rem; margin-top: 8px; }
-.aqua-report-error { color: #982c32; margin: 13px 0 0; font-size: .86rem; font-weight: 650; }
-.aqua-report-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
-.aqua-report-cancel, .aqua-report-submit {
+
+.aqua-report-dialog .aqua-report-field::placeholder {
+    color: var(--report-muted);
+    opacity: .83;
+}
+
+.aqua-report-dialog .aqua-report-field:focus {
+    outline: 2px solid var(--report-focus);
+    outline-offset: 2px;
+}
+
+.aqua-report-field-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--report-muted);
+    font-size: .75rem;
+    margin-top: 8px;
+}
+
+.aqua-report-error {
+    color: #982c32;
+    margin: 13px 0 0;
+    font-size: .86rem;
+    font-weight: 650;
+}
+
+.aqua-report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.aqua-report-cancel,
+.aqua-report-submit {
     border-radius: 11px;
     padding: 11px 16px;
     font-size: .85rem;
     font-weight: 800;
 }
-.aqua-report-cancel { color: var(--report-text); border: 1px solid var(--report-border); background: rgba(255,255,255,.35); }
+
+.aqua-report-cancel {
+    color: var(--report-text);
+    border: 1px solid var(--report-border);
+    background: rgba(255, 255, 255, .35);
+}
+
 .aqua-report-submit {
     color: var(--report-primary-text);
     border: 1px solid #8ad3a9;
     background: linear-gradient(180deg, #e0ffad, #83dc8c);
-    box-shadow: inset 0 2px rgba(255,255,255,.67), 0 5px 15px rgba(37,137,103,.20);
+    box-shadow: inset 0 2px rgba(255, 255, 255, .67), 0 5px 15px rgba(37, 137, 103, .20);
 }
-.aqua-report-dialog button:focus-visible { outline: 3px solid var(--report-focus); outline-offset: 2px; }
+
+.aqua-report-dialog button:focus-visible {
+    outline: 3px solid var(--report-focus);
+    outline-offset: 2px;
+}
 
 /* Dark Aero: vidrio negro, metal y verde neón (no filtro sobre modo día). */
-.aero-shell[data-core='dark'] .aqua-report-backdrop {
+.aqua-report-backdrop[data-core='dark'] {
     background: rgba(0, 5, 2, .82);
 }
-.aero-shell[data-core='dark'] .aqua-report-dialog {
+
+.aqua-report-backdrop[data-core='dark'] .aqua-report-dialog {
     --report-text: #ecffe9;
     --report-muted: #b8d7b4;
     --report-border: rgba(112, 237, 91, .63);
@@ -120,28 +196,160 @@
     background:
         radial-gradient(circle at 86% 12%, rgba(90, 233, 66, .16), transparent 40%),
         linear-gradient(155deg, #233026, #0b110e 57%, #050907);
-    box-shadow: inset 0 2px rgba(207,255,204,.13), 0 0 24px rgba(99,255,57,.12), 0 28px 95px rgba(0,0,0,.80);
+    box-shadow: inset 0 2px rgba(207, 255, 204, .13), 0 0 24px rgba(99, 255, 57, .12), 0 28px 95px rgba(0, 0, 0, .80);
 }
-.aero-shell[data-core='dark'] .aqua-report-emblem {
+
+.aqua-report-backdrop[data-core='dark'] .aqua-report-emblem {
     color: #baff96;
     background: linear-gradient(145deg, #526654, #121a14 68%, #050806);
     border-color: #9aff62;
-    box-shadow: inset 0 2px rgba(240,255,226,.28), 0 0 20px rgba(101,255,44,.36);
+    box-shadow: inset 0 2px rgba(240, 255, 226, .28), 0 0 20px rgba(101, 255, 44, .36);
 }
-.aero-shell[data-core='dark'] .aqua-report-close,
-.aero-shell[data-core='dark'] .aqua-report-cancel { background: rgba(70,92,71,.22); }
-.aero-shell[data-core='dark'] .aqua-report-submit {
+
+.aqua-report-backdrop[data-core='dark'] .aqua-report-close,
+.aqua-report-backdrop[data-core='dark'] .aqua-report-cancel {
+    background: rgba(70, 92, 71, .22);
+}
+
+.aqua-report-backdrop[data-core='dark'] .aqua-report-submit {
     border-color: #aeff78;
     background: linear-gradient(180deg, #d7ffa8, #86ed4c 65%, #54bc26);
-    box-shadow: inset 0 2px rgba(255,255,255,.48), 0 0 20px rgba(91,255,44,.24);
+    box-shadow: inset 0 2px rgba(255, 255, 255, .48), 0 0 20px rgba(91, 255, 44, .24);
 }
-.aero-shell[data-core='dark'] .aqua-report-error { color: #ffaaa7; }
+
+.aqua-report-backdrop[data-core='dark'] .aqua-report-error {
+    color: #ffaaa7;
+}
 
 @media (max-width: 540px) {
-    .aqua-report-dialog { padding: 20px 17px; border-radius: 19px; }
-    .aqua-report-actions { flex-direction: column-reverse; }
-    .aqua-report-actions button { width: 100%; }
+    .aqua-report-dialog {
+        padding: 20px 17px;
+        border-radius: 19px;
+    }
+
+    .aqua-report-actions {
+        flex-direction: column-reverse;
+    }
+
+    .aqua-report-actions button {
+        width: 100%;
+    }
 }
+
 @media (prefers-reduced-motion: reduce) {
-    .aqua-report-backdrop { scroll-behavior: auto; }
+    .aqua-report-backdrop {
+        scroll-behavior: auto;
+    }
+}
+
+
+/* =============================================================
+   COMENTARIOS DE RESEÑAS — dos apariencias, sin bloques negros
+   heredados del CSS base en modo día. Se limita a ReviewItem.
+   ============================================================= */
+
+/* ☀️ Frutiger Aero: cristal claro, texto azul y contornos turquesa. */
+.aero-shell[data-core='day'] .review-card .comments-area {
+    color: #174859;
+    background: linear-gradient(150deg, rgba(255, 255, 255, .94), rgba(201, 248, 252, .88) 63%, rgba(220, 251, 231, .91));
+    border: 1px solid rgba(59, 153, 174, .48);
+    box-shadow: inset 0 1px rgba(255, 255, 255, .96), 0 8px 22px rgba(42, 133, 149, .12);
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .muted,
+.aero-shell[data-core='day'] .review-card .comments-area .comment span {
+    color: #456879;
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .comment {
+    border-bottom-color: rgba(62, 150, 169, .30);
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .comment strong {
+    color: #087b86;
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .comment-form input {
+    color: #153e54;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid rgba(66, 153, 171, .65);
+    border-radius: 10px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .92);
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .comment-form input::placeholder {
+    color: #54798b;
+}
+
+.aero-shell[data-core='day'] .review-card .comments-area .comment-form input:focus-visible {
+    outline: 2px solid #159bb6;
+    outline-offset: 2px;
+}
+
+.aero-shell[data-core='day'] .review-card .review-actions button {
+    color: #24687d;
+}
+
+.aero-shell[data-core='day'] .review-card .review-actions button:hover {
+    color: #006c89;
+}
+
+/* 🌙 Dark Aero: cristal grafito y verde neón, sin degradado claro. */
+.aero-shell[data-core='dark'] .review-card .comments-area {
+    color: #e6ffe6;
+    background: radial-gradient(circle at 90% 0%, rgba(63, 139, 41, .13), transparent 48%),
+        linear-gradient(140deg, #111a13, #070e0a 80%);
+    border: 1px solid rgba(99, 189, 71, .49);
+    box-shadow: inset 0 1px rgba(185, 255, 154, .10), 0 10px 28px rgba(0, 0, 0, .32);
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .muted,
+.aero-shell[data-core='dark'] .review-card .comments-area .comment span {
+    color: #c4dfbe;
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .comment {
+    border-bottom-color: rgba(122, 200, 96, .28);
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .comment strong {
+    color: #baff89;
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .comment-form input {
+    color: #f2ffee;
+    background: rgba(7, 18, 10, .96);
+    border: 1px solid rgba(105, 189, 80, .60);
+    border-radius: 10px;
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .comment-form input::placeholder {
+    color: #a1bb9b;
+}
+
+.aero-shell[data-core='dark'] .review-card .comments-area .comment-form input:focus-visible {
+    outline: 2px solid #a0f76c;
+    outline-offset: 2px;
+}
+
+.aero-shell[data-core='dark'] .review-card .review-actions button {
+    color: #bce0b2;
+}
+
+.aero-shell[data-core='dark'] .review-card .review-actions button:hover {
+    color: #baff86;
+}
+
+@media (max-width: 520px) {
+    .review-card .comments-area {
+        padding: 13px;
+    }
+
+    .review-card .comments-area .comment-form {
+        flex-direction: column;
+    }
+
+    .review-card .comments-area .comment-form button {
+        width: 100%;
+    }
 }

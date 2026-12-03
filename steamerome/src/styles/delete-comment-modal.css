@@ -1,0 +1,233 @@
+/* AquaVerse — Confirmación de eliminación de comentarios.
+   El modo se lee de data-core en el overlay para funcionar dentro del portal. */
+.aqua-comment-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.aqua-comment-delete-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #a73251;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aqua-comment-delete-link:hover {
+    text-decoration: underline;
+}
+
+.aqua-comment-delete-link:focus-visible {
+    outline: 2px solid #18a7bd;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+.aero-shell[data-core='dark'] .aqua-comment-delete-link {
+    color: #ff9aab;
+}
+
+.aqua-delete-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(4, 17, 30, .68);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+}
+
+.aqua-delete-dialog {
+    --delete-text: #153c51;
+    --delete-muted: #456e7a;
+    --delete-border: #71bfcc;
+    width: min(100%, 480px);
+    max-height: min(90dvh, 680px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 26px;
+    border: 1px solid var(--delete-border);
+    border-radius: 24px;
+    color: var(--delete-text);
+    background:
+        radial-gradient(circle at 92% 0, rgba(255, 255, 255, .92), transparent 40%),
+        linear-gradient(145deg, #e9feff, #c6f3f2 68%, #b2e8ef);
+    box-shadow: inset 0 2px rgba(255, 255, 255, .8), 0 24px 72px rgba(0, 30, 55, .35);
+}
+
+.aqua-delete-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.aqua-delete-icon {
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #91233e;
+    background: linear-gradient(145deg, #fff5f7, #f8b8ca);
+    border: 1px solid #dd97a9;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: inset 0 1px white;
+}
+
+.aqua-delete-kicker {
+    display: block;
+    color: var(--delete-muted);
+    font-size: .65rem;
+    letter-spacing: .13em;
+    font-weight: 800;
+}
+
+.aqua-delete-dialog .aqua-delete-header h2 {
+    color: var(--delete-text);
+    margin: 5px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+
+.aqua-delete-description {
+    margin: 20px 0 12px;
+    color: var(--delete-text);
+    line-height: 1.5;
+}
+
+.aqua-delete-preview {
+    overflow-wrap: anywhere;
+    max-height: 170px;
+    overflow: auto;
+    margin: 0;
+    padding: 14px 16px;
+    color: var(--delete-text);
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid var(--delete-border);
+    border-left: 4px solid #20b8c4;
+    border-radius: 10px;
+    font-size: .93rem;
+    font-style: normal;
+}
+
+.aqua-delete-error {
+    margin: 13px 0 0;
+    color: #9a173a;
+    font-weight: 700;
+}
+
+.aqua-delete-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.aqua-delete-dialog .aqua-delete-actions button {
+    width: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 17px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.aqua-delete-dialog button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.aqua-delete-cancel {
+    background: rgba(255, 255, 255, .7);
+    border: 1px solid var(--delete-border);
+    color: var(--delete-text);
+}
+
+.aqua-delete-confirm {
+    background: linear-gradient(180deg, #ffafba, #f27890);
+    border: 1px solid #d45b74;
+    color: #481224;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .62), 0 4px 14px rgba(164, 44, 66, .15);
+}
+
+.aqua-delete-dialog button:focus-visible {
+    outline: 3px solid #0689a8;
+    outline-offset: 3px;
+}
+
+/* 🌙 Dark Aero: negro cromado, brillo verde y advertencia legible. */
+.aqua-delete-backdrop[data-core='dark'] {
+    background: rgba(0, 6, 2, .78);
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-dialog {
+    --delete-text: #f0ffe8;
+    --delete-muted: #a5ce9b;
+    --delete-border: #5baf39;
+    background:
+        radial-gradient(ellipse at 88% -5%, rgba(121, 255, 58, .16), transparent 52%),
+        linear-gradient(145deg, #17241b, #070d0a 63%, #102114);
+    border-color: #4d9940;
+    box-shadow: inset 0 1px rgba(188, 255, 164, .16), 0 0 32px rgba(92, 229, 41, .18), 0 28px 80px rgba(0, 0, 0, .72);
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-icon {
+    color: #ffb4bb;
+    background: linear-gradient(145deg, #3d1b22, #161b18);
+    border-color: #a34e5a;
+    box-shadow: 0 0 11px rgba(189, 254, 76, .1);
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-preview {
+    background: rgba(3, 9, 6, .75);
+    border-color: #385e31;
+    border-left-color: #97f94c;
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-cancel {
+    background: linear-gradient(180deg, #27372a, #17231a);
+    border-color: #5a7955;
+    color: #efffea;
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-confirm {
+    background: linear-gradient(180deg, #e68d9c, #9e4455);
+    color: #fff5f5;
+    border-color: #ff9eac;
+    box-shadow: 0 0 14px rgba(193, 255, 96, .14);
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-error {
+    color: #ffadb8;
+}
+
+.aqua-delete-backdrop[data-core='dark'] .aqua-delete-dialog button:focus-visible {
+    outline-color: #afff73;
+}
+
+@media (max-width: 520px) {
+    .aqua-delete-dialog {
+        padding: 19px 16px;
+        border-radius: 18px;
+    }
+
+    .aqua-delete-actions {
+        flex-direction: column-reverse;
+    }
+
+    .aqua-delete-dialog .aqua-delete-actions button {
+        width: 100%;
+    }
+}

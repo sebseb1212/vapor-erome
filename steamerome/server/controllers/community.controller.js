@@ -23,6 +23,24 @@ export async function addComment(req, res) {
     if (!await Review.exists({ _id: id, status: 'visible' })) return res.status(404).json({ message: 'Reseña no encontrada.' });
     res.status(201).json(await Comment.create({ reviewId: id, userId: req.user._id, content: content.trim() }));
 }
+export async function deleteComment(req, res) {
+    if (!isId(req.params.id)) return res.status(400).json({ message: 'ID de comentario inválido.' });
+
+    const comment = await Comment.findById(req.params.id);
+    if (!comment || comment.status !== 'visible') {
+        return res.status(404).json({ message: 'Comentario no encontrado.' });
+    }
+    const isAuthor = String(comment.userId) === String(req.user._id);
+    if (!isAuthor && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'No podés eliminar este comentario.' });
+    }
+
+    // Se oculta en lugar de borrarse físicamente: se conserva el historial.
+    comment.status = 'hidden';
+    await comment.save();
+    return res.json({ message: 'Comentario eliminado.' });
+}
+
 export async function voteReview(req, res) {
     const { id } = req.params;
     const { voteType } = req.body || {};

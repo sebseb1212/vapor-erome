@@ -18,8 +18,8 @@ export default function AuthPage({ mode }) {
         } catch (err) { setError(errorMessage(err)); }
         finally { setBusy(false); }
     }
-    return <section className="container auth-page"><div className="auth-side"><span className="eyebrow highlight">STEAMTWO COMMUNITY</span><h1>El mejor juego es el que <em>compartís.</em></h1><p>Conectate con jugadores, descubrí títulos y escribí tus propias reseñas.</p><div className="auth-decoration">✳</div></div>
-        <div className="panel auth-panel"><span className="eyebrow">{isRegister ? 'CREAR UNA CUENTA' : 'BIENVENIDO DE VUELTA'}</span><h2>{isRegister ? 'Sumate a SteamTwo' : 'Iniciar sesión'}</h2><p>{isRegister ? 'Creá tu perfil para participar en la comunidad.' : 'Ingresá para guardar juegos y publicar reseñas.'}</p>
+    return <section className="container auth-page"><div className="auth-side"><span className="eyebrow highlight">AquaVerse COMMUNITY</span><h1>El mejor juego es el que <em>compartís.</em></h1><p>Conectate con jugadores, descubrí títulos y escribí tus propias reseñas.</p><div className="auth-decoration">✳</div></div>
+        <div className="panel auth-panel"><span className="eyebrow">{isRegister ? 'CREAR UNA CUENTA' : 'BIENVENIDO DE VUELTA'}</span><h2>{isRegister ? 'Sumate a AquaVerse' : 'Iniciar sesión'}</h2><p>{isRegister ? 'Creá tu perfil para participar en la comunidad.' : 'Ingresá para guardar juegos y publicar reseñas.'}</p>
             <form onSubmit={submit}>
                 {isRegister && <label>Nombre de usuario<input required minLength={3} maxLength={30} pattern="[A-Za-z0-9_]+" value={values.username} onChange={(e) => setValues({ ...values, username: e.target.value })} placeholder="Tu usuario" /></label>}
                 <label>Correo electrónico<input type="email" required value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} placeholder="correo@ejemplo.com" /></label>
