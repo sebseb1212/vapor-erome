@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../../services/api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import ReviewItem from '../../components/ReviewItem.jsx';
 import GameArtwork from '../../components/GameArtwork.jsx';
+import '../../styles/delete-comment-modal.css'; // Mismos estilos para confirmar la eliminación de comentarios y reseñas.
 
 const empty = { content: '', sentiment: 'liked', score: '', tags: [], containsSpoiler: false };
 export default function GameDetail() {
@@ -17,6 +19,31 @@ export default function GameDetail() {
     const [editing, setEditing] = useState(null);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+    // Estado exclusivo del diálogo de eliminación de reseñas.
+    const [reviewToDelete, setReviewToDelete] = useState(null);
+    const [deleteCore, setDeleteCore] = useState('day');
+    const [deletingReview, setDeletingReview] = useState(false);
+    const [deleteReviewError, setDeleteReviewError] = useState('');
+    const deleteReviewTitleId = useId();
+    const deleteReviewDescriptionId = useId();
+
+    useEffect(() => {
+        if (!reviewToDelete) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        function onKeyDown(event) {
+            if (event.key === 'Escape' && !deletingReview) {
+                setReviewToDelete(null);
+                setDeleteReviewError('');
+            }
+        }
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [reviewToDelete, deletingReview]);
+
     async function reload() {
         const [g, r] = await Promise.all([api.get(`/api/games/${id}`), api.get(`/api/games/${id}/reviews`)]);
         setGame(g.data); setReviews(r.data.items);
@@ -57,14 +84,50 @@ export default function GameDetail() {
         });
         document.getElementById('form-resena')?.scrollIntoView({ behavior: 'smooth' });
     }
-    async function deleteReview(review) {
-        if (!confirm('¿Retirar esta reseña de la página?')) return;
-        try { await api.delete(`/api/reviews/${review._id}`); setNotice('Reseña retirada.'); await reload(); }
-        catch (err) { setError(errorMessage(err)); }
+    // ReviewItem ya limita este botón al autor de la reseña y a los administradores.
+    // El backend también verifica los permisos: no alcanza con ocultar el botón.
+    function deleteReview(review) {
+        setDeleteCore(document.querySelector('.aero-shell')?.dataset.core === 'dark' ? 'dark' : 'day');
+        setDeleteReviewError('');
+        setReviewToDelete({ _id: review._id, content: review.content });
+    }
+    function closeDeleteReview() {
+        if (!deletingReview) {
+            setReviewToDelete(null);
+            setDeleteReviewError('');
+        }
+    }
+    async function confirmDeleteReview(event) {
+        event.preventDefault();
+        if (!reviewToDelete || deletingReview) return;
+        const reviewId = reviewToDelete._id;
+        setDeletingReview(true);
+        setDeleteReviewError('');
+        try {
+            await api.delete(`/api/reviews/${reviewId}`);
+            setReviewToDelete(null);
+            setReviews((current) => current.filter((item) => String(item._id) !== String(reviewId)));
+            setNotice('Reseña retirada.');
+            setError('');
+            if (editing === reviewId) {
+                setEditing(null);
+                setForm(empty);
+            }
+            // Volvemos a consultar el promedio y la cantidad de reseñas del juego.
+            try {
+                await reload();
+            } catch {
+                setNotice('Reseña retirada. Recargá la página para actualizar las estadísticas.');
+            }
+        } catch (err) {
+            setDeleteReviewError(errorMessage(err));
+        } finally {
+            setDeletingReview(false);
+        }
     }
     if (error && !game) return <section className="container section"><p className="notice error">{error}</p><Link to="/catalogo">Volver al catálogo</Link></section>;
     if (!game) return <section className="container section"><p className="muted">Cargando videojuego...</p></section>;
-    return <section className="container section detail-page">
+    return <><section className="container section detail-page">
         <Link to="/catalogo" className="text-link">← Volver al catálogo</Link>
         <div className="detail-header">
             <div className="detail-cover"><GameArtwork game={game} loading="eager" /></div>
@@ -101,5 +164,58 @@ export default function GameDetail() {
                 </form> : <div><p>Necesitás una cuenta para publicar opiniones.</p><Link className="btn btn-primary" to="/login">Iniciar sesión</Link></div>}
             </aside>
         </div>
-    </section>;
+    </section>
+        {reviewToDelete && createPortal(
+            <div
+                className="aqua-delete-backdrop"
+                data-core={deleteCore}
+                role="presentation"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) closeDeleteReview();
+                }}
+            >
+                <section
+                    className="aqua-delete-dialog"
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby={deleteReviewTitleId}
+                    aria-describedby={deleteReviewDescriptionId}
+                >
+                    <div className="aqua-delete-header">
+                        <span className="aqua-delete-icon" aria-hidden="true">×</span>
+                        <div>
+                            <span className="aqua-delete-kicker">AQUAVERSE · RESEÑAS</span>
+                            <h2 id={deleteReviewTitleId}>¿Eliminar esta reseña?</h2>
+                        </div>
+                    </div>
+                    <p id={deleteReviewDescriptionId} className="aqua-delete-description">
+                        La reseña dejará de mostrarse en la página del juego. Podés cancelar si cambiaste de opinión.
+                    </p>
+                    <blockquote className="aqua-delete-preview">
+                        {reviewToDelete.content.length > 180
+                            ? `${reviewToDelete.content.slice(0, 180)}…`
+                            : reviewToDelete.content}
+                    </blockquote>
+                    <form onSubmit={confirmDeleteReview}>
+                        {deleteReviewError && <p className="aqua-delete-error" role="alert">{deleteReviewError}</p>}
+                        <div className="aqua-delete-actions">
+                            <button
+                                type="button"
+                                className="aqua-delete-cancel"
+                                autoFocus
+                                disabled={deletingReview}
+                                onClick={closeDeleteReview}
+                            >Cancelar</button>
+                            <button
+                                type="submit"
+                                className="aqua-delete-confirm"
+                                disabled={deletingReview}
+                            >{deletingReview ? 'Eliminando...' : 'Eliminar reseña'}</button>
+                        </div>
+                    </form>
+                </section>
+            </div>,
+            document.body
+        )}
+    </>;
 }

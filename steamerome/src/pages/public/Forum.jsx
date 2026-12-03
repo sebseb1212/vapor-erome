@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import UserAvatar from '../../components/UserAvatar.jsx';
 import api, { errorMessage } from '../../services/api.js';
+import '../../styles/forum-delete-modal.css';
 
 const statusLabels = { pending: 'Pendiente', reviewing: 'En revisión', added: 'Agregado al catálogo', rejected: 'No incorporado' };
 const empty = { gameTitle: '', saga: '', content: '' };
@@ -20,6 +22,47 @@ export default function Forum() {
     const [opened, setOpened] = useState({});
     const [comments, setComments] = useState({});
     const [drafts, setDrafts] = useState({});
+    // Una única confirmación para retirar propuestas y respuestas del foro.
+    const [removal, setRemoval] = useState(null);
+    const [removing, setRemoving] = useState(false);
+    const [removalError, setRemovalError] = useState('');
+    const cancelRemovalRef = useRef(null);
+    const removalDialogRef = useRef(null);
+    const removingRef = useRef(false);
+
+    useEffect(() => { removingRef.current = removing; }, [removing]);
+
+    useEffect(() => {
+        if (!removal) return;
+        const previousFocus = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        cancelRemovalRef.current?.focus();
+
+        function handleModalKeys(event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                if (!removingRef.current) setRemoval(null);
+            }
+            if (event.key !== 'Tab') return;
+            const controls = [...(removalDialogRef.current?.querySelectorAll('button:not(:disabled)') || [])];
+            if (!controls.length) return;
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault(); first.focus();
+            }
+        }
+        document.addEventListener('keydown', handleModalKeys);
+        return () => {
+            document.removeEventListener('keydown', handleModalKeys);
+            document.body.style.overflow = previousOverflow;
+            if (previousFocus?.isConnected) previousFocus.focus();
+        };
+    }, [removal]);
+
 
     async function fetchFeed() {
         const { data: result } = await api.get(`/api/forum/suggestions?${params.toString()}`);
@@ -80,18 +123,43 @@ export default function Forum() {
         try { await api.patch(`/api/forum/suggestions/${id}/status`, { status }); await fetchFeed(); }
         catch (err) { setNotice(errorMessage(err)); }
     }
-    async function removeSuggestion(item) {
-        if (!window.confirm(`¿Retirar la propuesta de ${item.gameTitle}?`)) return;
-        try { await api.delete(`/api/forum/suggestions/${item._id}`); await fetchFeed(); }
-        catch (err) { setNotice(errorMessage(err)); }
+    function askRemoveSuggestion(item) {
+        setRemovalError('');
+        setRemoval({ kind: 'suggestion', suggestionId: item._id, title: item.gameTitle, preview: item.content });
     }
-    async function removeComment(id, commentId) {
-        if (!window.confirm('¿Eliminar esta respuesta?')) return;
+    function askRemoveComment(suggestionId, comment) {
+        setRemovalError('');
+        setRemoval({ kind: 'reply', suggestionId, commentId: comment._id, preview: comment.content });
+    }
+    async function confirmRemoval() {
+        if (!removal || removing) return;
+        setRemoving(true);
+        setRemovalError('');
         try {
-            await api.delete(`/api/forum/comments/${commentId}`);
-            setComments((s) => ({ ...s, [id]: (s[id] || []).filter((c) => c._id !== commentId) }));
-        } catch (err) { setNotice(errorMessage(err)); }
+            if (removal.kind === 'suggestion') {
+                await api.delete(`/api/forum/suggestions/${removal.suggestionId}`);
+                await fetchFeed();
+                setNotice('La sugerencia se retiró del foro.');
+            } else {
+                await api.delete(`/api/forum/comments/${removal.commentId}`);
+                setComments((old) => ({
+                    ...old,
+                    [removal.suggestionId]: (old[removal.suggestionId] || [])
+                        .filter((comment) => comment._id !== removal.commentId),
+                }));
+                setNotice('La respuesta se retiró del foro.');
+            }
+            setRemoval(null);
+        } catch (err) {
+            setRemovalError(errorMessage(err));
+        } finally {
+            setRemoving(false);
+        }
     }
+
+    // El modal se monta fuera del layout para evitar recortes y conserva el CORE activo.
+    const activeCore = typeof document !== 'undefined'
+        && document.querySelector('.aero-shell')?.getAttribute('data-core') === 'dark' ? 'dark' : 'day';
 
     return <section className="forum-page container section">
         <header className="forum-hero">
@@ -130,12 +198,12 @@ export default function Forum() {
                     <div className="forum-post-actions">
                         {user ? <button className={`forum-vote ${item.voted ? 'selected' : ''}`} onClick={() => vote(item)} aria-pressed={Boolean(item.voted)}>▲ {item.voteCount || 0} · {item.voted ? 'Apoyado' : 'Me interesa'}</button> : <Link className="forum-vote" to="/login">▲ {item.voteCount || 0} · Ingresá para votar</Link>}
                         <button className="forum-reply-btn" onClick={() => toggleComments(item)} aria-expanded={Boolean(opened[item._id])}>◉ {opened[item._id] ? 'Ocultar respuestas' : 'Ver respuestas'}</button>
-                        {(user?.role === 'admin' || String(user?.id) === String(item.userId?._id)) && <button className="forum-muted-action" onClick={() => removeSuggestion(item)}>Retirar</button>}
+                        {(user?.role === 'admin' || String(user?.id) === String(item.userId?._id)) && <button className="forum-muted-action" onClick={() => askRemoveSuggestion(item)}>Retirar</button>}
                     </div>
                     {user?.role === 'admin' && <div className="forum-moderation"><label>Estado de la propuesta <select value={item.status} onChange={(e) => changeStatus(item._id, e.target.value)}>{Object.entries(statusLabels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label></div>}
                     {opened[item._id] && <div className="forum-comments">
                         {(comments[item._id] || []).length === 0 ? <p className="muted">Todavía no hay respuestas.</p> : comments[item._id].map((c) => <div className="forum-comment" key={c._id}>
-                            <UserAvatar user={c.userId} size="sm" /><div><div className="forum-comment-heading"><strong>{c.userId?.profile?.displayName || c.userId?.username || 'Jugador'}</strong><small>{formatDate(c.createdAt)}</small></div><p>{c.content}</p>{(user?.role === 'admin' || String(user?.id) === String(c.userId?._id)) && <button className="button-link danger-text" onClick={() => removeComment(item._id, c._id)}>Retirar respuesta</button>}</div>
+                            <UserAvatar user={c.userId} size="sm" /><div><div className="forum-comment-heading"><strong>{c.userId?.profile?.displayName || c.userId?.username || 'Jugador'}</strong><small>{formatDate(c.createdAt)}</small></div><p>{c.content}</p>{(user?.role === 'admin' || String(user?.id) === String(c.userId?._id)) && <button className="button-link danger-text" onClick={() => askRemoveComment(item._id, c)}>Retirar respuesta</button>}</div>
                         </div>)}
                         {user ? <form className="forum-comment-form" onSubmit={(e) => sendComment(e, item._id)}><input minLength={2} maxLength={900} placeholder="Dejá tu opinión sobre esta propuesta..." value={drafts[item._id] || ''} onChange={(e) => setDrafts((s) => ({ ...s, [item._id]: e.target.value }))} required /><button className="btn btn-primary btn-small" disabled={busy}>Responder</button></form> : <p><Link to="/login" className="text-link">Ingresá para responder</Link></p>}
                     </div>}
@@ -155,5 +223,67 @@ export default function Forum() {
                 <div className="forum-rules panel"><span className="eyebrow highlight">CÓMO FUNCIONA</span><h3>Tu opinión suma</h3><p><strong>01.</strong> Proponés el videojuego que falta.</p><p><strong>02.</strong> Otros jugadores votan y debaten.</p><p><strong>03.</strong> Un administrador lo revisa y marca si se incorpora.</p><small>Pedí juegos de forma respetuosa, sin spam. La comunidad puede proponer, pero solo los administradores agregan juegos al catálogo.</small></div>
             </aside>
         </div>
+        {removal && createPortal(
+            <div
+                className="av-forum-confirm-backdrop"
+                data-core={activeCore}
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget && !removing) setRemoval(null);
+                }}
+            >
+                <div
+                    ref={removalDialogRef}
+                    className="av-forum-confirm"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="av-forum-confirm-title"
+                    aria-describedby="av-forum-confirm-description"
+                >
+                    <div className="av-forum-confirm-heading">
+                        <span className="av-forum-confirm-symbol" aria-hidden="true">!</span>
+                        <div>
+                            <span className="av-forum-confirm-eyebrow">AQUAVERSE · CONFIRMACIÓN</span>
+                            <h2 id="av-forum-confirm-title">
+                                {removal.kind === 'suggestion' ? '¿Retirar sugerencia?' : '¿Retirar respuesta?'}
+                            </h2>
+                        </div>
+                        <button
+                            type="button"
+                            className="av-forum-confirm-close"
+                            aria-label="Cerrar confirmación"
+                            onClick={() => setRemoval(null)}
+                            disabled={removing}
+                        >×</button>
+                    </div>
+                    <p id="av-forum-confirm-description" className="av-forum-confirm-description">
+                        {removal.kind === 'suggestion'
+                            ? 'Esta propuesta dejará de aparecer en el foro.'
+                            : 'Esta respuesta dejará de aparecer en la conversación.'}
+                        {' '}Podés cancelar si no querés retirarla.
+                    </p>
+                    <div className="av-forum-confirm-preview">
+                        {removal.kind === 'suggestion' && <strong>{removal.title}</strong>}
+                        <p>{removal.preview}</p>
+                    </div>
+                    {removalError && <p className="av-forum-confirm-error" role="alert">{removalError}</p>}
+                    <div className="av-forum-confirm-actions">
+                        <button
+                            ref={cancelRemovalRef}
+                            type="button"
+                            className="av-forum-confirm-cancel"
+                            onClick={() => setRemoval(null)}
+                            disabled={removing}
+                        >Cancelar</button>
+                        <button
+                            type="button"
+                            className="av-forum-confirm-remove"
+                            onClick={confirmRemoval}
+                            disabled={removing}
+                        >{removing ? 'Retirando…' : removal.kind === 'suggestion' ? 'Retirar sugerencia' : 'Retirar respuesta'}</button>
+                    </div>
+                </div>
+            </div>,
+            document.body,
+        )}
     </section>;
 }

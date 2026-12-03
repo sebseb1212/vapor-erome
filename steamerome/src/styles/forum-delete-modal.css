@@ -1,0 +1,228 @@
+/* AquaVerse: confirmación de retiro del foro. No modifica los estilos globales. */
+.av-forum-confirm-backdrop {
+    --modal-text: #12364a;
+    --modal-muted: #4d6c7b;
+    --modal-card: linear-gradient(160deg, rgba(246, 255, 255, .98), rgba(195, 244, 253, .96) 65%, rgba(215, 250, 222, .98));
+    --modal-border: rgba(57, 162, 186, .6);
+    --modal-accent: #0c859f;
+    --modal-cancel: rgba(255, 255, 255, .74);
+    --modal-cancel-border: rgba(20, 122, 151, .44);
+    --modal-remove: linear-gradient(180deg, #ffe8df, #f8a390);
+    --modal-remove-text: #6c241e;
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(6, 25, 38, .56);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow-y: auto;
+    isolation: isolate;
+}
+
+.av-forum-confirm-backdrop[data-core='dark'] {
+    --modal-text: #eaffdd;
+    --modal-muted: #b1c9b0;
+    --modal-card: linear-gradient(155deg, rgba(24, 32, 29, .99), rgba(7, 16, 13, .99) 78%, rgba(19, 42, 20, .99));
+    --modal-border: rgba(151, 255, 82, .56);
+    --modal-accent: #a7f85e;
+    --modal-cancel: rgba(45, 57, 49, .85);
+    --modal-cancel-border: rgba(143, 200, 142, .4);
+    --modal-remove: linear-gradient(180deg, #c9fb74, #70c632);
+    --modal-remove-text: #122709;
+    background: rgba(0, 7, 4, .78);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm {
+    box-sizing: border-box;
+    position: relative;
+    width: min(100%, 510px);
+    margin: auto;
+    padding: clamp(20px, 4vw, 30px);
+    border: 1px solid var(--modal-border);
+    border-radius: 23px;
+    color: var(--modal-text);
+    background: var(--modal-card);
+    box-shadow: 0 28px 90px rgba(1, 13, 23, .4), inset 0 1px rgba(255, 255, 255, .4);
+    font: inherit;
+}
+
+.av-forum-confirm-backdrop[data-core='dark'] .av-forum-confirm {
+    box-shadow: 0 32px 90px rgba(0, 0, 0, .72), 0 0 22px rgba(135, 242, 58, .10), inset 0 1px rgba(255, 255, 255, .16);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-symbol {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--modal-text);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .8), rgba(69, 207, 226, .3));
+    border: 1px solid var(--modal-border);
+}
+
+.av-forum-confirm-backdrop[data-core='dark'] .av-forum-confirm-symbol {
+    color: #dcffbe;
+    background: linear-gradient(155deg, #374c32, #101e13);
+    text-shadow: 0 0 12px rgba(143, 255, 53, .55);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-heading>div {
+    min-width: 0;
+    flex: 1;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .13em;
+    color: var(--modal-accent);
+    margin-bottom: 6px;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-heading h2 {
+    margin: 0;
+    font-size: clamp(20px, 3vw, 26px);
+    color: var(--modal-text);
+    line-height: 1.15;
+}
+
+.av-forum-confirm-backdrop button.av-forum-confirm-close {
+    flex-shrink: 0;
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--modal-cancel-border);
+    color: var(--modal-text);
+    background: var(--modal-cancel);
+    cursor: pointer;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-description {
+    margin: 19px 0 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--modal-muted);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-preview {
+    max-height: 180px;
+    overflow: auto;
+    border: 1px solid var(--modal-border);
+    background: rgba(255, 255, 255, .42);
+    color: var(--modal-text);
+    padding: 14px 16px;
+    border-radius: 13px;
+    overflow-wrap: anywhere;
+}
+
+.av-forum-confirm-backdrop[data-core='dark'] .av-forum-confirm-preview {
+    background: rgba(1, 12, 5, .7);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-preview strong {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 800;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-preview p {
+    margin: 0;
+    color: var(--modal-text);
+    line-height: 1.5;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-error {
+    color: #ac3026;
+    background: rgba(246, 80, 68, .13);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.av-forum-confirm-backdrop[data-core='dark'] .av-forum-confirm-error {
+    color: #ffc1a1;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-actions button {
+    appearance: none;
+    min-height: 42px;
+    padding: 11px 17px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-actions button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-actions .av-forum-confirm-cancel {
+    background: var(--modal-cancel);
+    border: 1px solid var(--modal-cancel-border);
+    color: var(--modal-text);
+}
+
+.av-forum-confirm-backdrop .av-forum-confirm-actions .av-forum-confirm-remove {
+    background: var(--modal-remove);
+    border: 1px solid var(--modal-border);
+    color: var(--modal-remove-text);
+    box-shadow: 0 5px 14px rgba(12, 104, 83, .15);
+}
+
+.av-forum-confirm-backdrop button:disabled {
+    opacity: .58;
+    cursor: wait;
+}
+
+.av-forum-confirm-backdrop button:focus-visible {
+    outline: 3px solid var(--modal-accent);
+    outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+    .av-forum-confirm-backdrop .av-forum-confirm-actions button {
+        flex: 1 1 160px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .av-forum-confirm-backdrop *,
+    .av-forum-confirm-backdrop *::before,
+    .av-forum-confirm-backdrop *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
