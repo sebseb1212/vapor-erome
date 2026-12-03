@@ -1,0 +1,665 @@
+/* AquaVerse — navegación móvil y ajustes responsive.
+   Se importa DESPUÉS de main.css y core-themes.css.
+   No altera las reglas de negocio, reseñas, modales ni los fondos de CORE. */
+
+/* En escritorio mantenemos exactamente la barra original. */
+.aero-navigation-group {
+    display: contents;
+}
+
+.aero-menu-toggle,
+.aero-menu-backdrop {
+    display: none;
+}
+
+/* La barra pasa a menú hamburguesa antes de que se amontonen los enlaces. */
+@media (max-width: 1280px) {
+    .aero-shell .aero-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 70;
+        overflow: visible;
+    }
+
+    .aero-shell .aero-topbar .topbar-inner {
+        min-height: 68px;
+        padding: 9px 0;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .aero-shell .aero-brand {
+        min-width: 0;
+        max-width: calc(100% - 74px);
+        margin: 0;
+        gap: 9px;
+    }
+
+    .aero-shell .aquaverse-brand-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+    }
+
+    .aero-shell .aquaverse-brand-wordmark {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: clamp(1.15rem, 2.3vw, 1.45rem);
+        white-space: nowrap;
+    }
+
+    .aero-shell .aero-brand small {
+        display: none;
+    }
+
+    .aero-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 10px 13px;
+        border: 1px solid rgba(104, 211, 222, .65);
+        border-radius: 14px;
+        color: #123d52;
+        background: linear-gradient(145deg, rgba(248, 255, 255, .95), rgba(135, 222, 232, .85));
+        box-shadow: inset 0 1px rgba(255, 255, 255, .8), 0 5px 15px rgba(4, 67, 99, .16);
+        font-size: .84rem;
+        font-weight: 800;
+        flex-shrink: 0;
+        touch-action: manipulation;
+    }
+
+    .aero-menu-lines,
+    .aero-menu-lines::before,
+    .aero-menu-lines::after {
+        display: block;
+        width: 19px;
+        height: 2px;
+        border-radius: 8px;
+        background: currentColor;
+        transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .aero-menu-lines {
+        position: relative;
+    }
+
+    .aero-menu-lines::before,
+    .aero-menu-lines::after {
+        content: '';
+        position: absolute;
+        left: 0;
+    }
+
+    .aero-menu-lines::before {
+        transform: translateY(-6px);
+    }
+
+    .aero-menu-lines::after {
+        transform: translateY(6px);
+    }
+
+    .aero-menu-toggle[aria-expanded='true'] .aero-menu-lines {
+        background: transparent;
+    }
+
+    .aero-menu-toggle[aria-expanded='true'] .aero-menu-lines::before {
+        transform: rotate(45deg);
+    }
+
+    .aero-menu-toggle[aria-expanded='true'] .aero-menu-lines::after {
+        transform: rotate(-45deg);
+    }
+
+    .aero-menu-toggle:focus-visible,
+    .aero-navigation-group a:focus-visible,
+    .aero-navigation-group button:focus-visible {
+        outline: 3px solid #30bcbf;
+        outline-offset: 3px;
+    }
+
+    .aero-shell .aero-navigation-group {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: absolute;
+        top: calc(100% + 7px);
+        right: 0;
+        z-index: 4;
+        width: min(390px, calc(100vw - 28px));
+        max-height: calc(100dvh - 90px);
+        padding: 17px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 1px solid rgba(105, 209, 224, .55);
+        border-radius: 20px;
+        background: linear-gradient(140deg, rgba(238, 255, 255, .98), rgba(189, 237, 244, .98));
+        box-shadow: 0 20px 65px rgba(3, 38, 53, .30), inset 0 1px rgba(255, 255, 255, .92);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        color: #133c51;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-10px) scale(.985);
+        transform-origin: top right;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+    }
+
+    .aero-shell .aero-navigation-group.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex: none;
+        order: 0;
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+        padding: 5px;
+        margin: 0;
+        gap: 4px;
+        background: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(79, 159, 180, .18);
+        border-radius: 15px;
+        box-shadow: none;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-nav>a {
+        flex: none;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 47px;
+        padding: 12px 14px;
+        border-radius: 11px;
+        font-size: .96rem;
+        line-height: 1.25;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .nav-actions {
+        order: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        flex: none;
+        margin: 0;
+        padding: 13px 4px 0;
+        gap: 9px;
+        border-top: 1px solid rgba(73, 151, 174, .30);
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .nav-actions>.btn,
+    .aero-shell .aero-topbar .aero-navigation-group .aero-user-link {
+        min-height: 45px;
+        width: 100%;
+        max-width: none;
+        justify-content: center;
+        text-align: center;
+        margin: 0;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-user-link {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-radius: 12px;
+        padding: 8px;
+        justify-content: flex-start;
+        overflow-wrap: anywhere;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-user-link .role-chip {
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-core-switch {
+        order: 5;
+        display: flex;
+        justify-content: center;
+        align-self: center;
+        width: fit-content;
+        margin: 4px 0 0;
+        padding: 7px;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-core-label {
+        display: inline-block;
+        margin-right: 10px;
+    }
+
+    .aero-shell .aero-topbar .aero-navigation-group .aero-core-option {
+        width: 42px;
+        height: 42px;
+        font-size: 1.1rem;
+    }
+
+    .aero-menu-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100vw;
+        height: 100dvh;
+        padding: 0;
+        border: none;
+        background: rgba(7, 28, 35, .42);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        cursor: default;
+    }
+
+    /* Dark Aero: no es un filtro del modo día, tiene sus propios acabados. */
+    .aero-shell[data-core='dark'] .aero-menu-toggle {
+        background: linear-gradient(145deg, #1d2922, #090e0c);
+        color: #bdff7a;
+        border-color: rgba(154, 255, 75, .55);
+        box-shadow: inset 0 1px rgba(218, 255, 180, .12), 0 0 16px rgba(80, 242, 63, .15);
+    }
+
+    .aero-shell[data-core='dark'] .aero-navigation-group {
+        color: #e3fce5;
+        background: linear-gradient(145deg, rgba(17, 25, 20, .98), rgba(5, 11, 9, .98));
+        border-color: rgba(142, 250, 70, .56);
+        box-shadow: 0 20px 70px rgba(0, 0, 0, .58), 0 0 22px rgba(77, 221, 54, .12), inset 0 1px rgba(224, 255, 193, .11);
+    }
+
+    .aero-shell[data-core='dark'] .aero-topbar .aero-navigation-group .aero-nav {
+        background: rgba(1, 14, 6, .45);
+        border-color: rgba(100, 218, 70, .24);
+    }
+
+    .aero-shell[data-core='dark'] .aero-topbar .aero-navigation-group .nav-actions {
+        border-top-color: rgba(120, 255, 96, .25);
+    }
+
+    .aero-shell[data-core='dark'] .aero-menu-backdrop {
+        background: rgba(1, 7, 3, .63);
+    }
+}
+
+/* Tablets: se usan las dos columnas cuando caben, sin comprimir formularios. */
+@media (max-width: 900px) {
+    .aero-shell .container {
+        width: min(100% - 32px, 1240px);
+    }
+
+    .aero-shell .game-grid,
+    .aero-shell .aero-game-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .aero-shell .forum-layout,
+    .aero-shell .detail-grid,
+    .aero-shell .detail-header,
+    .aero-shell .profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .aero-shell .forum-sidebar {
+        order: -1;
+    }
+
+    .aero-shell .review-form {
+        position: static;
+        top: auto;
+    }
+
+    .aero-shell .aquaverse-welcome,
+    .aero-shell .aero-hero {
+        min-height: clamp(520px, 72svh, 730px);
+        padding: clamp(24px, 5vw, 45px);
+    }
+
+    .aero-shell .aquaverse-welcome .hero-copy {
+        max-width: 100%;
+    }
+
+    .aero-shell .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aero-shell .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aero-shell .admin-form,
+    .aero-shell .focus-picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aero-shell .admin-list-row,
+    .aero-shell .user-list-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .aero-shell .row-actions {
+        justify-content: flex-start;
+    }
+
+    .aero-shell .tab-bar {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
+    }
+
+    .aero-shell .tab-bar button {
+        flex: 0 0 auto;
+        min-height: 42px;
+        white-space: nowrap;
+    }
+
+    .aero-shell .forum-hero {
+        grid-template-columns: 1fr;
+        padding: 26px;
+    }
+
+    .aero-shell .forum-hero-orb {
+        display: none;
+    }
+
+    .aero-shell .forum-post-actions,
+    .aero-shell .review-actions,
+    .aero-shell .form-buttons,
+    .aero-shell .hero-actions {
+        flex-wrap: wrap;
+    }
+
+    .aero-shell .searchbar,
+    .aero-shell .forum-search,
+    .aero-shell .inline-form {
+        min-width: 0;
+    }
+
+    .aero-shell .section-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .aero-shell .footer-inner {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+/* Celulares: botones cómodos y bloques que nunca salen de pantalla. */
+@media (max-width: 560px) {
+    .aero-shell .container {
+        width: calc(100% - 26px);
+    }
+
+    .aero-shell .aero-topbar .topbar-inner {
+        min-height: 62px;
+        gap: 8px;
+        padding-block: 8px;
+    }
+
+    .aero-shell .aquaverse-brand-icon {
+        width: 37px;
+        height: 37px;
+    }
+
+    .aero-shell .aquaverse-brand-wordmark {
+        font-size: 1.16rem;
+    }
+
+    .aero-shell .aero-menu-toggle {
+        padding: 9px 11px;
+        border-radius: 12px;
+    }
+
+    .aero-shell .aero-navigation-group {
+        width: min(390px, calc(100vw - 20px));
+        right: 0;
+        padding: 13px;
+        border-radius: 17px;
+    }
+
+    .aero-shell .game-grid,
+    .aero-shell .aero-game-grid,
+    .aero-shell .filters,
+    .aero-shell .forum-filters,
+    .aero-shell .stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aero-shell .game-cover,
+    .aero-shell .aero-game-card .game-cover {
+        height: clamp(195px, 58vw, 265px);
+    }
+
+    .aero-shell .section,
+    .aero-shell .forum-page {
+        padding-top: 25px;
+    }
+
+    .aero-shell .panel,
+    .aero-shell .forum-post,
+    .aero-shell .forum-toolbar,
+    .aero-shell .forum-create,
+    .aero-shell .forum-rules {
+        padding: 17px;
+        border-radius: 17px;
+    }
+
+    .aero-shell .aquaverse-welcome {
+        min-height: min(680px, 85svh);
+        padding: 31px 20px;
+        border-radius: 19px;
+        margin-top: 16px;
+    }
+
+    .aero-shell .aquaverse-welcome h1 {
+        font-size: clamp(2.25rem, 10vw, 3.25rem);
+        overflow-wrap: anywhere;
+    }
+
+    .aero-shell .aquaverse-welcome .hero-copy>p {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .aero-shell .aquaverse-welcome .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 24px 0;
+    }
+
+    .aero-shell .aquaverse-welcome .hero-actions .btn {
+        width: 100%;
+        min-height: 44px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .aero-shell .aquaverse-welcome .hero-metrics {
+        gap: 12px;
+    }
+
+    .aero-shell .searchbar,
+    .aero-shell .forum-search,
+    .aero-shell .inline-form,
+    .aero-shell .forum-comment-form,
+    .aero-shell .comment-form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .aero-shell .searchbar>input,
+    .aero-shell .forum-search>input,
+    .aero-shell .forum-comment-form>input,
+    .aero-shell .comment-form>input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .aero-shell .searchbar button,
+    .aero-shell .forum-search button,
+    .aero-shell .forum-comment-form button,
+    .aero-shell .comment-form button,
+    .aero-shell .inline-form button {
+        width: 100%;
+        min-height: 44px;
+        align-self: stretch;
+    }
+
+    .aero-shell input:not([type='checkbox']):not([type='radio']),
+    .aero-shell textarea,
+    .aero-shell select {
+        max-width: 100%;
+        font-size: 16px;
+        /* Evita el zoom involuntario de iOS al enfocar. */
+    }
+
+    .aero-shell .review-top,
+    .aero-shell .forum-post-top {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .aero-shell .review-actions {
+        gap: 8px;
+    }
+
+    .aero-shell .review-actions button,
+    .aero-shell .forum-post-actions button,
+    .aero-shell .row-actions button {
+        min-height: 40px;
+    }
+
+    .aero-shell .review-content,
+    .aero-shell .editorial-review-text,
+    .aero-shell .forum-post-body,
+    .aero-shell .forum-comment,
+    .aero-shell .detail-info,
+    .aero-shell .admin-list-row {
+        overflow-wrap: anywhere;
+    }
+
+    .aero-shell .forum-post,
+    .aero-shell .forum-toolbar {
+        min-width: 0;
+    }
+
+    .aero-shell .forum-post-actions,
+    .aero-shell .forum-moderation {
+        gap: 9px;
+        align-items: stretch;
+    }
+
+    .aero-shell .forum-comment {
+        min-width: 0;
+        gap: 9px;
+    }
+
+    .aero-shell .detail-cover {
+        aspect-ratio: 16/10;
+    }
+
+    .aero-shell .detail-info h1,
+    .aero-shell .page-intro>h1,
+    .aero-shell .forum-hero h1 {
+        font-size: clamp(1.9rem, 8.5vw, 2.7rem);
+        overflow-wrap: anywhere;
+    }
+
+    .aero-shell .detail-stats {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .aero-shell .game-meta>div {
+        flex-wrap: wrap;
+        gap: 5px 10px;
+    }
+
+    .aero-shell .game-meta dt {
+        min-width: 90px;
+    }
+
+    .aero-shell .pagination {
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .aero-shell .pagination .btn {
+        min-height: 42px;
+    }
+
+    .aero-shell .form-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .aero-shell .form-buttons>button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .aero-shell .row-actions .btn {
+        flex: 1 1 125px;
+        white-space: normal;
+    }
+
+    .aero-shell .footer-inner {
+        flex-direction: column;
+        gap: 8px;
+        padding: 22px 0;
+    }
+}
+
+@media (max-width: 390px) {
+    .aero-menu-label {
+        display: none;
+    }
+
+    .aero-shell .aero-navigation-group {
+        right: -1px;
+    }
+
+    .aero-shell .aquaverse-brand-wordmark {
+        font-size: 1.07rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .aero-menu-lines,
+    .aero-menu-lines::before,
+    .aero-menu-lines::after,
+    .aero-navigation-group {
+        transition: none !important;
+    }
+}
